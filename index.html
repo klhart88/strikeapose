@@ -128,10 +128,20 @@ const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}
 $('help').onclick=()=>{$('rules').showModal();$('rules').scrollTop=0};$('shut').onclick=()=>$('rules').close();
 
 /* sound */
-let ac,sound=load('stp-sound')!==false;
+let ac,out,quiet,sound=load('stp-sound')!==false;
 const showSnd=()=>{$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound)};showSnd();
-$('snd').onclick=()=>{sound=!sound;save('stp-sound',sound);showSnd()};
-function blip(f0,f1,dur,vol,type='sine'){if(!sound)return;try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.15);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02)}catch{}}
+/* phones only allow sound that starts inside a tap, and an iPhone on silent mutes page sound unless it counts as media playback */
+function wake(){if(!sound)return;try{
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const c=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=2.4;out.connect(c).connect(ac.destination)}
+  if(navigator.audioSession)navigator.audioSession.type='playback';
+  else if(/iP(hone|ad|od)/.test(navigator.userAgent)&&!quiet){const n=4000,v=new DataView(new ArrayBuffer(44+n)),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
+    quiet=new Audio(URL.createObjectURL(new Blob([v],{type:'audio/wav'})));quiet.loop=true;quiet.play().catch(()=>{quiet=null})}
+  if(ac.state!='running')ac.resume().catch(()=>{})}catch{}}
+for(const e of['touchend','pointerup','click','keydown'])addEventListener(e,wake,true);
+document.addEventListener('visibilitychange',()=>{if(!quiet)return;if(document.hidden){quiet.pause();quiet=null}});
+function blip(f0,f1,dur,vol,type='sine'){if(!sound)return;wake();if(!ac)return;const play=()=>{try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+.01;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.12);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(out);o.start(t);o.stop(t+dur+.02)}catch{}};
+  ac.state=='running'?play():ac.resume().then(play,()=>{})}
+$('snd').onclick=()=>{sound=!sound;save('stp-sound',sound);showSnd();if(sound)blip(520,1040,.18,.15,'triangle');else if(quiet){quiet.pause();quiet=null}};
 
 let ren;
 try{ren=new T.WebGLRenderer({canvas:$('stage'),antialias:true})}catch{}
@@ -295,7 +305,7 @@ function step(){
     const ty=2.9+.45*Math.sin(wob*2.3);vy+=((ty-B.p.y)*16-vy*3.2)*S;B.p.y=Math.max(B.p.y+vy*S,.5);
     B.p.x+=(Math.sin(wob*1.1)*.45-B.p.x)*S*2;B.p.z+=(Math.cos(wob*.8)*.3-B.p.z)*S*2;
     B.cr.slerp(q1.copy(bend([28*Math.sin(wob*4.1),18*Math.sin(wob*3.3),26*Math.sin(wob*2.7)],1)),S*7);B.hr.slerp(q2.copy(bend([32*Math.sin(wob*5.2),24*Math.sin(wob*4.4),0],1)),S*7);
-    spine(B);g=5;whoosh-=S;if(whoosh<0&&!calm){whoosh=.62;blip(240,420,.28,.03,'triangle')}
+    spine(B);g=5;whoosh-=S;if(whoosh<0&&!calm){whoosh=.62;blip(380,720,.28,.05,'triangle')}
   }else if(mode=='land'||mode=='posed'){
     const o=land;if(!o)return;const s=cl(tm/o.T),th=o.th*Math.pow(1-s,2.1),w=ss(0,.85,tm),tr=o.T*.84;
     let ph=-th;if(tm>tr&&!calm)ph+=(o.ps.y?.05:.2)*Math.sin(7.5*(tm-tr))*Math.exp(-3.4*(tm-tr));
@@ -304,7 +314,7 @@ function step(){
     const cw=ss(.3,o.T*.9,tm);B.cr.copy(o.cr).slerp(o.ps.cr,cw);B.hr.copy(o.hr).slerp(o.ps.hr,cw);
     B.p.x=o.x-o.dir.x*th*.2+o.off.x*(1-w);B.p.z=o.z-o.dir.z*th*.2+o.off.z*(1-w);
     spine(B);const h=need(B);vy-=12*S;let y=B.p.y+vy*S;
-    if(y<h){if(vy<-1.2){blip(150,48,.2,Math.min(.5,-vy*.07));bump=1}y=h;vy=vy<-1.2?-vy*.42:0}
+    if(y<h){if(vy<-1.2){const v=Math.min(.5,-vy*.07);blip(150,48,.2,v);blip(520,170,.13,v*.55,'triangle');bump=1}y=h;vy=vy<-1.2?-vy*.42:0}
     settle=ss(o.T*.72,o.T,tm);if(settle>0)y+=((o.ps.y?Math.max(o.ps.y,h):h)-y)*settle*(settle==1?1:.14);B.p.y=y;spine(B);aim(o.ps);
     k=.004*ss(.2,.9,tm)+.05*ss(o.T*.45,o.T*.85,tm)+.16*ss(o.T*.85,o.T+.5,tm);g=9.8*(1-settle);
     if(mode=='land'&&tm>o.T+(calm?.1:.75))done();
