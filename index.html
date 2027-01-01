@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Strike that pose</title>
+<meta name="claude:search" content="A party game spinner that replaces a tossed stuffed doll. Tap once to send a floppy 3D rag doll tumbling through the air, tap again and it drops, rolls and flops into one of 48 silly floor poses for a player to copy. Teal playroom with a round rug, striped limbs and a chalk outline. Like a Twister spinner or a ragdoll pose randomizer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Lilita+One&display=swap">
+<style>
+:root{--teal:#0e8a8c;--deep:#06393f;--cream:#fff4df;--sun:#ffce3a;--red:#ff5a43}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{color-scheme:light;background:var(--teal);color:var(--cream);font:500 16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;position:relative}
+button{font:700 16px Figtree,system-ui,sans-serif;min-height:44px;cursor:pointer;border:0;color:inherit;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1,h2,.go{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));pointer-events:none}
+header h1{font-size:clamp(25px,4.4vw,38px)}
+header div{display:flex;gap:8px;flex:none}
+header button{pointer-events:auto;flex:none;background:var(--deep);border-radius:22px;padding:0 16px;white-space:nowrap}
+#foot{position:absolute;inset:auto 0 0;padding:0 18px max(18px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:12px;text-align:center;pointer-events:none}
+#foot>*{pointer-events:auto}
+#card{background:var(--cream);color:var(--deep);border-radius:22px;padding:14px 20px 16px;width:min(560px,100%)}
+#card h2{font-size:clamp(28px,5vw,40px)}
+#card p{margin:6px 0 0}
+#card b{white-space:nowrap;border-radius:5px;padding:0 5px;color:var(--deep)}
+#card b.l{background:#ff9c8a}#card b.r{background:var(--sun)}
+#views{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+#views button{background:#dfeee6;border-radius:22px;padding:0 16px}
+#views button[aria-pressed=true]{background:var(--deep);color:var(--cream)}
+.go{background:var(--sun);color:var(--deep);font-size:28px;min-height:70px;width:min(340px,100%);border-radius:36px;box-shadow:0 6px 0 #c98f0b;outline:2.5px dashed #a8740088;outline-offset:-9px}
+.go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #c98f0b}
+.go[aria-disabled=true]{background:#0a6468;color:var(--cream);box-shadow:none;outline-color:#fff5}
+@media(max-height:560px){.go{min-height:52px;font-size:22px}#card{padding:8px 16px 10px}#card h2{font-size:24px}#views{margin-top:6px}#foot{gap:8px;padding-bottom:10px}}
+@media(max-height:560px) and (min-width:640px){#foot{justify-items:end}#card{width:280px}.go{width:280px}}
+</style>
+<canvas id="stage" aria-label="A floppy rag doll on a round rug"></canvas>
+<header><h1>Strike that pose!</h1><div><button id="snd" aria-pressed="true">Sound on</button><button id="help">Rules</button></div></header>
+<div id="foot">
+  <div id="card" aria-live="polite" hidden><h2 id="name"></h2><p id="hint"></p>
+    <div id="views"><button id="v0">Best view</button><button id="v1">Above</button><button id="v2">Side</button></div></div>
+  <button id="go" class="go">Toss the doll</button>
+</div>
+<style>
+dialog{border:0;border-radius:24px;background:var(--cream);color:var(--deep);padding:24px;width:min(540px,calc(100% - 32px));max-height:86%;overflow:auto}
+dialog::backdrop{background:#06393fcc}
+dialog h2{font-size:34px}dialog ol{padding-left:22px;margin:12px 0}dialog li{margin:5px 0}
+dialog .s{display:grid;gap:4px;margin:12px 0}
+dialog .s span{background:var(--sun);border-radius:8px;padding:4px 10px;font-weight:700;white-space:nowrap;min-width:max-content}
+dialog button{background:var(--deep);color:var(--cream);border-radius:22px;padding:0 24px}
+</style>
+<dialog id="rules"><h2>How to play</h2>
+<ol><li>Sit in a big circle with clear floor in the middle.</li><li>On your turn, tap to toss the doll. Tap again to drop it.</li><li>When the doll stops, get down on the floor and copy its pose. No one may help you.</li><li>Every other player scores you from 1 to 5. Add the scores and write down your total.</li><li>Pass the device along. After one full round, the highest total wins.</li></ol>
+<div class="s"><span style="width:52%">1 Needs improvement</span><span style="width:64%">2 Nice try</span><span style="width:76%">3 Good performance</span><span style="width:88%">4 Impressive performance</span><span style="width:100%">5 Outstanding performance</span></div>
+<p><strong>Tied at the top?</strong> Those players go again in a Pose-Off, starting from zero, and the others vote. If everyone is tied, vote on each other, never yourself.</p>
+<p><strong>Play safe.</strong> Never force a position that could hurt you. Get as close as you comfortably can.</p>
+<button id="shut">Got it</button></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* POSES. root: B back, F belly, L / R lying on that side, S upright, or {u:[x,y,z],f:[x,y,z]} (up the spine, out of the belly; -z is "north").
+   la ra ll rl: two bones each, [outward, toward head, toward front]. c / h: chest and head bend in degrees [forward, to left, twist left].
+   y: hip height when limbs hold the doll up. In hints <L> and <R> swap when the doll lands mirrored. */
+const P=[
+{n:'Chalk outline',r:'B',la:[[1,.25,0],[.15,1,0]],ra:[[.9,-.5,0],[.3,-1,0]],ll:[[.3,-1,0],[.15,-1,0]],rl:[[1,-.45,0],[-.5,-1,0]],h:[0,25,40],t:'On your back, <L> arm bent up by your head, <R> knee kicked out to the side.'},
+{n:'Dropped starfish',r:'B',la:[[1,.7,0],[1,.7,0]],ra:[[1,.7,0],[1,.7,0]],ll:[[.75,-1,0],[.75,-1,0]],rl:[[.75,-1,0],[.75,-1,0]],t:'On your back, every limb stretched as wide as it goes.'},
+{n:'Belly flop',r:'F',la:[[1,.5,0],[1,.5,0]],ra:[[1,.5,0],[1,.5,0]],ll:[[.6,-1,0],[.6,-1,0]],rl:[[.6,-1,0],[.6,-1,0]],h:[0,0,75],t:'Face down, arms and legs flung wide, head turned.'},
+{n:'Gecko on the wall',r:'F',la:[[1,.3,0],[.1,1,0]],ra:[[1,-.2,0],[.2,1,0]],ll:[[1,-.1,0],[.1,-1,0]],rl:[[.2,-1,0],[.1,-1,0]],h:[0,10,70],t:'Face down, both arms bent up, <L> knee hiked to your hip.'},
+{n:'Bad night’s sleep',r:'L',la:[[.3,.9,.5],[-.1,1,.3]],ra:[[.2,-.4,1],[-.5,-.3,1]],ll:[[0,-1,.1],[0,-1,-.3]],rl:[[0,-.4,1],[-.4,-1,.1]],h:[10,0,0],t:'On your <L> side, lower arm under your head, top knee pulled forward.'},
+{n:'Dead bug',r:'B',la:[[.3,.1,1],[-.1,.5,1]],ra:[[.3,.1,1],[-.1,.5,1]],ll:[[.4,-.1,1],[.2,-1,.5]],rl:[[.4,-.1,1],[.2,-1,.5]],t:'On your back, arms and knees all up in the air.'},
+{n:'Stuck beetle',r:'B',la:[[1,.3,.9],[.1,.5,1]],ra:[[1,.3,0],[1,-.2,0]],ll:[[.9,-.1,.9],[-.5,-.2,1]],rl:[[.4,-1,.0],[.3,-1,0]],h:[20,0,0],t:'On your back, <L> arm and <L> leg waving at the ceiling, <R> side flat.'},
+{n:'The pretzel',r:'B',la:[[.1,-.7,.7],[-1,.1,.25]],ra:[[.1,-.45,.9],[-1,.1,.2]],ll:[[.5,.1,1],[-1,-.3,.2]],rl:[[.5,-.4,1],[-.7,-1,-.5]],t:'On your back, hug yourself, <L> ankle crossed over <R> knee.'},
+{n:'Flag on the play',r:'B',la:[[1,.1,0],[1,0,0]],ra:[[.5,1,0],[.1,1,0]],ll:[[.05,-.1,1],[0,0,1]],rl:[[.25,-1,0],[.15,-1,0]],e:42,sd:1,t:'Flat on your back, <L> leg straight up like a flagpole.'},
+{n:'Split decision',r:'B',la:[[.6,-1,0],[-.9,-.2,.9]],ra:[[.6,-1,0],[-.9,-.2,.9]],ll:[[1,-.15,0],[1,-.15,0]],rl:[[1,-.15,0],[1,-.15,0]],t:'On your back, legs straight out to both sides, hands on your belly.'},
+{n:'Twisted sock',r:'L',c:[0,0,-80],h:[0,0,-30],la:[[1,.3,0],[1,.2,0]],ra:[[1,.3,0],[1,.6,0]],ll:[[0,-.3,1],[0,-1,.1]],rl:[[-.1,-.1,1],[0,-1,.3]],t:'Hips on your <L> side with knees bent, shoulders twisted open to the ceiling.'},
+{n:'Steamrolled',r:'F',la:[[.15,-1,0],[.05,-1,0]],ra:[[.15,-1,0],[.05,-1,0]],ll:[[.05,-1,0],[0,-1,0]],rl:[[.05,-1,0],[0,-1,0]],h:[0,0,80],t:'Face down and flat as a plank, arms glued to your sides.'},
+{n:'Superhero nap',r:'F',la:[[.1,1,0],[0,1,0]],ra:[[.4,-1,0],[-.9,-.5,-.3]],ll:[[.1,-1,0],[.1,-1,0]],rl:[[.5,-1,0],[-.3,-.6,-1]],h:[0,0,-70],t:'Face down, <L> arm stretched ahead, <R> foot kicked up behind.'},
+{n:'Bottoms up',r:{u:[0,-.55,-1],f:[0,-1,.55]},y:.68,c:[0,0,0],h:[-25,0,60],la:[[.5,.6,.3],[.1,1,.2]],ra:[[.5,-.7,.5],[.2,-1,.2]],ll:[[.15,.48,.88],[.05,-.95,.43]],rl:[[.15,.48,.88],[.05,-.95,.43]],e:24,sd:1,t:'Kneeling with your bottom in the air, chest and cheek on the floor.'},
+{n:'Ice cube',r:'L',c:[40,0,0],h:[35,0,0],la:[[-.1,-.4,1],[-.2,-.7,.7]],ra:[[-.1,-.5,1],[-.1,-.8,.5]],ll:[[0,.35,1],[0,-1,.1]],rl:[[0,.25,1],[0,-1,.15]],t:'Curled up tight on your <L> side, hugging your shins.'},
+{n:'Banana',r:'L',c:[-32,0,0],h:[-25,0,0],la:[[0,1,-.1],[0,1,-.4]],ra:[[.1,1,-.1],[-.3,1,-.4]],ll:[[0,-1,-.3],[0,-1,-.7]],rl:[[0,-1,-.3],[-.1,-1,-.7]],t:'On your <L> side, arched backward, arms overhead and feet behind you.'},
+{n:'Bow without an arrow',r:'F',c:[-28,0,0],h:[-30,0,0],la:[[.3,-.7,-.6],[0,-.8,-.6]],ra:[[.3,-.7,-.6],[0,-.8,-.6]],ll:[[.3,-1,-.3],[-.1,.55,-1]],rl:[[.3,-1,-.3],[-.1,.55,-1]],e:28,sd:1,t:'On your belly, chest lifted, reaching back for both ankles.'},
+{n:'Broken crab',r:{u:[0,.35,-1],f:[0,1,.35]},y:.5,la:[[.5,-.35,-1],[.15,.1,-1]],ra:[[.5,-.35,-1],[.15,.1,-1]],ll:[[.3,-.7,.6],[.1,-.15,-1]],rl:[[.3,-.7,.6],[.1,-.15,-1]],h:[-25,0,0],lf:1,e:24,sd:1,t:'Belly up on hands and feet, bottom off the floor, head hanging back.'},
+{n:'Table for one',r:{u:[0,.05,-1],f:[0,-1,0]},y:.72,la:[[.1,0,1],[.05,.1,1]],ra:[[.1,0,1],[.05,.1,1]],ll:[[.1,-.1,1],[0,-1,.35]],rl:[[.2,-1,-.35],[.1,-1,-.35]],h:[-35,0,0],lf:1,e:24,sd:1,t:'On hands and <L> knee, <R> leg stuck straight out behind you.'},
+{n:'Down, dog',r:{u:[0,-.7,-1],f:[0,-1,.7]},y:1.12,la:[[.25,1,.15],[.1,1,.1]],ra:[[.25,1,.15],[.1,1,.1]],ll:[[.2,.28,1],[.1,.28,1]],rl:[[.2,.28,1],[.1,.28,1]],h:[10,0,0],lf:1,e:20,sd:1,t:'Hands and feet on the floor, bottom pointed at the ceiling.'},
+{n:'Dog at the hydrant',r:{u:[0,.05,-1],f:[0,-1,0]},y:.72,la:[[.1,0,1],[.05,.1,1]],ra:[[.1,0,1],[.05,.1,1]],ll:[[.1,-.1,1],[0,-1,.35]],rl:[[1,-.1,-.1],[.1,-1,.1]],h:[-20,0,-35],lf:1,e:30,sd:1,t:'On hands and knees, <R> knee lifted out to the side.'},
+{n:'Flopped hurdler',r:{u:[0,1,-.1],f:[0,.1,1]},c:[30,0,0],h:[20,0,0],la:[[.1,-.2,1],[-.1,-.2,1]],ra:[[.3,-.5,1],[-.6,-.1,1]],ll:[[.15,0,1],[.05,0,1]],rl:[[1,-.1,.3],[-.1,0,-1]],e:28,t:'Sitting, <L> leg straight ahead, <R> leg folded back, reaching for your toes.'},
+{n:'Forgotten puppet',r:'S',c:[38,0,0],h:[45,0,0],la:[[.5,-1,.2],[.4,-.5,.7]],ra:[[.5,-1,.2],[.4,-.5,.7]],ll:[[.5,0,1],[.5,0,1]],rl:[[.5,0,1],[.5,0,1]],e:25,t:'Sitting with legs wide, slumped forward, head and arms dangling.'},
+{n:'Who pushed me?',r:{u:[0,1,-.55],f:[0,.55,1]},h:[5,0,20],la:[[.35,-1,-.6],[.2,-.7,-.7]],ra:[[.35,-1,-.6],[.2,-.7,-.7]],ll:[[.3,-.5,1],[.2,-.5,1]],rl:[[.3,.5,1],[.1,-1,.05]],e:24,t:'Sitting and leaning back on both hands, <R> knee up.'},
+{n:'Diva on the rug',r:'L',c:[0,-32,0],h:[0,-20,10],la:[[.55,.35,.3],[-.1,.7,-.1]],ra:[[.3,-1,.2],[-.3,-.5,.5]],ll:[[0,-1,.1],[0,-1,0]],rl:[[.25,-.6,1],[-.6,-1,-.1]],e:30,sd:1,t:'On your <L> side, propped on your elbow, top knee bent, top hand on your hip.'},
+{n:'Face plant',r:{u:[0,-.35,-1],f:[0,-1,.35]},y:.52,h:[-5,0,0],la:[[.5,-1,.3],[.1,-1,.1]],ra:[[.5,-1,.3],[.1,-1,.1]],ll:[[.35,-.35,1],[.05,-1,.33]],rl:[[.35,-.35,1],[.05,-1,.33]],e:26,sd:1,t:'Forehead down, hips half up, arms trailing back by your feet.'},
+{n:'Disco casualty',r:'B',la:[[1,1,0],[.8,1,0]],ra:[[.8,-.8,0],[-1,-.3,.6]],ll:[[.5,-.6,.8],[.1,-.8,-1.1]],rl:[[.6,-1,0],[.5,-1,0]],h:[0,-20,-45],t:'On your back, <L> arm pointing up and out, <R> hand on your belly, <L> foot planted.'},
+{n:'Frog in the road',r:'F',la:[[1,.1,0],[-.2,1,0]],ra:[[1,.1,0],[-.2,1,0]],ll:[[1,0,0],[-.6,-1,0]],rl:[[1,0,0],[-.6,-1,0]],h:[-10,0,0],t:'Face down, knees out wide like a frog, hands up by your ears.'},
+{n:'Backward frog',r:'B',la:[[1,.9,0],[-.7,.7,0]],ra:[[1,.9,0],[-.7,.7,0]],ll:[[1,-.4,0],[-1,-.55,0]],rl:[[1,-.4,0],[-1,-.55,0]],t:'On your back, soles of your feet together, knees out, arms looped around your head.'},
+{n:'Hailing a taxi',r:'R',la:[[.9,.5,.1],[.8,.6,0]],ra:[[.2,1,.1],[0,1,.1]],ll:[[.9,-.9,.1],[.8,-1,.1]],rl:[[0,-1,0],[0,-1,.1]],e:36,sd:1,t:'On your <R> side, <L> arm and <L> leg both raised at the sky.'},
+{n:'Running in place',r:'R',la:[[.1,-.3,1],[0,.9,.5]],ra:[[.2,-.7,-.7],[0,-.4,1]],ll:[[.1,-.1,1],[0,-1,-.1]],rl:[[0,-1,-.4],[0,-.3,-1]],t:'On your <R> side, frozen mid-sprint, one knee forward and one foot back.'},
+{n:'Fell off the couch',r:'F',c:[0,25,0],h:[0,20,70],la:[[.5,-1,0],[1,-.4,0]],ra:[[.5,1,0],[-.9,.7,0]],ll:[[.7,-.7,0],[-.2,-1,0]],rl:[[-.15,-1,0],[-.5,-1,0]],t:'Face down and bent sideways, <R> arm curled over your head.'},
+{n:'Snow angel, interrupted',r:'B',la:[[1,.9,0],[.9,1,0]],ra:[[.6,-1,0],[.6,-1,0]],ll:[[.7,-1,0],[.7,-1,0]],rl:[[.05,-1,0],[0,-1,0]],h:[0,15,0],t:'On your back, <L> arm up, <R> arm down, <L> leg out, <R> leg straight.'},
+{n:'Full scorpion',r:'F',la:[[1,.3,0],[1,.2,0]],ra:[[1,.3,0],[1,.2,0]],h:[0,0,-60],ll:[[.15,-1,0],[.1,-1,0]],rl:[[-.1,-.9,-.6],[-1,.35,-.5]],e:46,t:'Face down, arms out wide, <R> leg swung back over your other side.'},
+{n:'Fainted opera star',r:'B',la:[[.7,.7,.6],[-1,.35,.5]],ra:[[1,-.1,0],[1,-.3,0]],ll:[[-.1,-1,0],[-.2,-1,0]],rl:[[.5,-.7,.7],[-.9,-.7,-.5]],h:[0,-15,-35],c:[0,-12,0],t:'On your back, <L> forearm across your brow, <R> knee bent in.'},
+{n:'The lunge that lost',r:{u:[0,1,.25],f:[0,-.25,1]},y:.62,c:[30,0,0],h:[10,0,0],la:[[.8,-.3,.6],[.3,-1,.2]],ra:[[.5,-.5,-.9],[.2,-.2,-1]],ll:[[.2,.3,1],[0,-1,.25]],rl:[[.1,-1,-.3],[0,-.3,-1]],lf:1,e:20,sd:1,t:'Down on your <R> knee, <L> foot in front, <R> arm flung behind you.'},
+{n:'Sunday roast',r:'B',la:[[.7,-.7,.5],[-.8,.6,.6]],ra:[[.7,-.7,.5],[-.8,.6,.6]],ll:[[.5,.2,1],[.1,-.7,.3]],rl:[[.5,.2,1],[.1,-.7,.3]],e:34,sd:1,t:'On your back, knees up to your chest, hands tucked under your chin.'},
+{n:'Crossed wires',r:'B',la:[[.6,1,0],[-.8,.8,.1]],ra:[[.6,1,0],[-.8,.8,.1]],ll:[[-.35,-1,.15],[-.35,-1,0]],rl:[[-.35,-1,.3],[-.35,-1,0]],t:'On your back, arms looped overhead, ankles crossed below.'},
+{n:'Rolling pin',r:'R',la:[[.1,1,0],[0,1,0]],ra:[[0,1,0],[0,1,0]],ll:[[0,-1,0],[0,-1,0]],rl:[[0,-1,0],[0,-1,0]],t:'On your <R> side, one long straight line, arms stretched overhead.'},
+{n:'Startled mummy',r:'B',la:[[-.1,-.1,1],[0,.1,1]],ra:[[-.1,-.1,1],[0,.1,1]],ll:[[.05,-1,0],[0,-1,0]],rl:[[.05,-1,0],[0,-1,0]],e:36,sd:1,h:[25,0,0],t:'Flat on your back, legs together, both arms straight up.'},
+{n:'Half a cartwheel',r:{u:[.55,-.1,-1],f:[0,-1,.1]},y:.55,la:[[.35,.5,.9],[.1,.2,1]],ra:[[.9,.3,-.6],[1,.2,-.6]],ll:[[.3,-.6,.8],[0,-.8,.6]],rl:[[.5,-1,-.5],[.4,-1,-.5]],lf:1,e:30,sd:1,h:[-10,0,-30],t:'On one hand and one foot, <R> arm and <R> leg lifted high.'},
+{n:'Mermaid out of water',r:{u:[.3,1,0],f:[0,0,1]},c:[0,10,0],h:[0,-15,0],la:[[.5,-1,0],[.2,-1,.1]],ra:[[.9,.9,0],[-.6,1,0]],ll:[[.3,-.2,1],[-1,-.3,-.1]],rl:[[.5,-.2,1],[.9,-.3,-.5]],e:24,t:'Sitting on one hip, both feet swept to the <R>, <R> arm curved overhead.'},
+{n:'Lost a contact lens',r:{u:[0,-.25,-1],f:[0,-1,.25]},y:.7,la:[[.5,.5,.8],[-.3,.9,.3]],ra:[[.8,.3,.8],[.6,.6,.3]],ll:[[.25,.2,1],[0,-1,.25]],rl:[[.25,.2,1],[0,-1,.25]],h:[-15,0,25],lf:1,e:28,sd:1,t:'On knees and forearms, nose near the floor, <R> hand reaching out.'},
+{n:'Thrown in the laundry',r:'F',c:[0,-20,0],h:[0,0,-75],la:[[.5,-.8,-.4],[-1,-.1,-.3]],ra:[[.7,1,0],[.9,-.2,0]],ll:[[.9,-.5,0],[-.3,-.8,-1]],rl:[[.3,-1,0],[.6,-1,0]],t:'Face down, <L> hand behind your back, <L> foot in the air, <R> arm hooked up.'},
+{n:'Crisscross crash',r:'B',la:[[1,.2,0],[.3,-1,0]],ra:[[1,.4,0],[1,.4,0]],ll:[[.9,-.5,.35],[-1,-.45,0]],rl:[[.9,-.5,.6],[-1,-.3,.1]],h:[0,0,50],t:'On your back with your legs still crossed like story time.'},
+{n:'Bicycle thief',r:'B',c:[18,0,0],h:[18,0,0],la:[[.3,-.5,1],[0,-.5,1]],ra:[[.3,-.1,1],[0,-.5,1]],ll:[[.1,.1,1],[0,-.9,.5]],rl:[[.1,-.8,.6],[0,-1,.5]],e:30,sd:1,t:'On your back, pedaling in the air and holding invisible handlebars.'},
+{n:'Saved by the belly',r:'F',c:[-24,0,0],h:[-15,0,0],la:[[.5,1,-.3],[.3,1,-.2]],ra:[[.5,1,-.3],[.3,1,-.2]],ll:[[.3,-1,-.4],[.2,-1,-.4]],rl:[[.3,-1,-.4],[.2,-1,-.4]],e:24,sd:1,t:'Balanced on your belly, arms and legs all lifted off the floor.'},
+{n:'Tipped teapot',r:'L',la:[[.2,1,.2],[0,1,.1]],ra:[[.7,-.6,.1],[-.8,-.5,.3]],ll:[[0,-.1,1],[0,0,1]],rl:[[0,-1,.1],[0,-1,-.1]],t:'On your <L> side, top hand on your hip, bottom leg straight out in front.'}
+];
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),T=window.THREE,rnd=(a,b)=>a+Math.random()*(b-a),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},D=Math.PI/180;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+$('help').onclick=()=>{$('rules').showModal();$('rules').scrollTop=0};$('shut').onclick=()=>$('rules').close();
+
+/* sound */
+let ac,sound=load('stp-sound')!==false;
+const showSnd=()=>{$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound)};showSnd();
+$('snd').onclick=()=>{sound=!sound;save('stp-sound',sound);showSnd()};
+function blip(f0,f1,dur,vol,type='sine'){if(!sound)return;try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.15);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02)}catch{}}
+
+let ren;
+try{ren=new T.WebGLRenderer({canvas:$('stage'),antialias:true})}catch{}
+if(!ren){$('card').hidden=false;$('views').hidden=true;$('name').textContent='The doll can’t load here';$('hint').textContent='This needs 3D graphics and a network connection. Reload, or try another browser.';$('go').hidden=true}
+else{
+/* scene */
+ren.setPixelRatio(Math.min(devicePixelRatio||1,2));ren.outputEncoding=T.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+const sc=new T.Scene(),BG=new T.Color('#24a5a3');sc.background=BG;sc.fog=new T.Fog(BG,11,26);
+const cam=new T.PerspectiveCamera(36,1,.1,60);
+sc.add(new T.HemisphereLight(0xffffff,0x9ad0c8,.72));
+const sun=new T.DirectionalLight(0xfff0d8,.72);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-3.2,right:3.2,top:3.2,bottom:-3.2,near:1,far:16});sun.shadow.radius=4;sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;sc.add(sun,sun.target);
+const mat=(c,o={})=>{const m=new T.MeshStandardMaterial({color:c,roughness:.9,...o});m.color.convertSRGBToLinear();return m};
+const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
+const floor=new T.Mesh(new T.CircleGeometry(40,48),mat('#0f9092'));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
+const RUG=3.5,rug=new T.Mesh(new T.CircleGeometry(RUG,96),new T.MeshStandardMaterial({roughness:1,map:tex(1400,1400,(g,w)=>{
+  const c=w/2,cols=['#ff8f6b','#fbe3b8','#0a5f68','#0a5f68','#0b6a72','#0a5f68','#0b6a72','#0a5f68','#0b6a72','#0a5f68','#0b6a72','#0a5f68'];
+  cols.forEach((k,i)=>{g.fillStyle=k;g.beginPath();g.arc(c,c,c*(1-i/cols.length),0,7);g.fill()});
+  g.lineWidth=2;for(let r=8;r<c;r+=15){g.strokeStyle='#00000018';g.beginPath();g.arc(c,c,r,0,7);g.stroke();const n=Math.max(8,r*.38|0);g.strokeStyle='#ffffff12';g.beginPath();for(let i=0;i<n;i++){const a=i/n*6.283;g.moveTo(c+Math.cos(a)*r,c+Math.sin(a)*r);g.lineTo(c+Math.cos(a+.06*40/r)*(r+14),c+Math.sin(a+.06*40/r)*(r+14))}g.stroke()}})}));
+rug.rotation.x=-Math.PI/2;rug.position.y=.004;rug.receiveShadow=true;sc.add(rug);
+['#ff5a43','#ffce3a','#f7a8c4','#fff4df','#ff8f6b','#7fd6c4','#ffce3a','#ff5a43','#fff4df','#f7a8c4'].forEach((c,i,A)=>{const a=(i+.5)/A.length*Math.PI*2,m=new T.Mesh(new T.SphereGeometry(.62,28,18),mat(c));m.scale.set(1,.3,1);m.position.set(Math.sin(a)*4.7,.17,Math.cos(a)*4.7);m.castShadow=m.receiveShadow=true;sc.add(m);const b=new T.Mesh(new T.SphereGeometry(.07,10,8),mat('#06393f'));b.position.copy(m.position);b.position.y=.35;sc.add(b)});
+/* chalk outline */
+const CH=5.4,chC=document.createElement('canvas');chC.width=chC.height=1024;const chT=new T.CanvasTexture(chC),chM=new T.MeshBasicMaterial({map:chT,transparent:true,opacity:0,depthWrite:false}),chalk=new T.Mesh(new T.PlaneGeometry(CH,CH),chM);chalk.rotation.x=-Math.PI/2;chalk.position.y=.012;sc.add(chalk);
+
+/* doll */
+const R=.088,UA=.46,LA=.46,UL=.56,LL=.56,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),X=V(1),Y=V(0,1),Z=V(0,0,1);
+const doll=new T.Group();sc.add(doll);
+const knit=(a,b)=>tex(128,512,(g,w,h)=>{g.fillStyle=a;g.fillRect(0,0,w,h);if(b){g.fillStyle=b;for(let i=0;i<8;i+=2)g.fillRect(0,i*h/8,w,h/8)}g.lineWidth=1.5;for(let y=0;y<h;y+=8)for(let x=0;x<w;x+=8){g.strokeStyle='#0000001c';g.beginPath();g.moveTo(x,y);g.lineTo(x+4,y+5);g.lineTo(x+8,y);g.stroke()}});
+function tube(n,m,map){const g=new T.BufferGeometry(),N=(n+1)*(m+1),p=new Float32Array(N*3),q=new Float32Array(N*3),uv=new Float32Array(N*2),ix=[];
+  for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const k=i*(m+1)+j;uv[k*2]=j/m;uv[k*2+1]=i/n;if(i<n&&j<m)ix.push(k,k+1,k+m+1,k+1,k+m+2,k+m+1)}
+  g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(q,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(ix);
+  const M=new T.Mesh(g,new T.MeshStandardMaterial({map,roughness:.95,side:T.DoubleSide}));M.castShadow=M.receiveShadow=true;M.frustumCulled=false;doll.add(M);
+  const t=V(),nn=V(),b=V(),o=V();
+  return(pts,rad,front,sq=1)=>{nn.copy(front);for(let i=0;i<=n;i++){t.subVectors(pts[Math.min(n,i+1)],pts[Math.max(0,i-1)]).normalize();nn.addScaledVector(t,-nn.dot(t));if(nn.lengthSq()<1e-6)nn.set(t.y,t.z,t.x).cross(t);nn.normalize();b.crossVectors(t,nn);const r=rad(i/n);
+    for(let j=0;j<=m;j++){const a=j/m*Math.PI*2,k=(i*(m+1)+j)*3,c=Math.cos(a),s=Math.sin(a);o.copy(nn).multiplyScalar(c).addScaledVector(b,s);q[k]=o.x;q[k+1]=o.y;q[k+2]=o.z;o.copy(nn).multiplyScalar(c*sq).addScaledVector(b,s).multiplyScalar(r).add(pts[i]);p[k]=o.x;p[k+1]=o.y;p[k+2]=o.z}}
+    g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true}}
+const ball=(r,m,par=doll,sx=1,sy=1,sz=1)=>{const b=new T.Mesh(new T.SphereGeometry(r,24,18),m);b.scale.set(sx,sy,sz);b.castShadow=b.receiveShadow=true;par.add(b);return b};
+const SK=mat('#f6cfa0'),RED=mat('#f04a35'),YEL=mat('#ffc21f'),NAVY=mat('#1d2a5c'),HAIR=mat('#8d2a63'),CRM=mat('#fff4df');
+const limbs=[{k:'la',s:1,arm:1},{k:'ra',s:-1,arm:1},{k:'ll',s:1},{k:'rl',s:-1}].map(l=>{const col=l.s>0?RED:YEL;
+  Object.assign(l,{a:l.arm?UA:UL,b:l.arm?LA:LL,draw:tube(26,14,knit(l.s>0?'#f04a35':'#ffc21f','#fff4df')),root:V(),p:[V(),V()],q:[V(),V()],t:[V(),V()]});
+  l.end=new T.Group();doll.add(l.end);
+  if(l.arm){ball(.118,SK,l.end,.85,1.1,.72).position.y=-.05;ball(.05,SK,l.end,.8,1.3,.8).position.set(l.s*-.1,-.02,.03);ball(.1,col,l.end,1,.35,1).position.y=.03}
+  else{ball(.125,col,l.end,.84,.86,1.5).position.set(0,-.015,.1);ball(.12,CRM,l.end,.84,.25,1.5).position.set(0,-.108,.1)}
+  return l});
+const torso=tube(24,20,knit('#2b3d86'));
+const btn=[0,1,2].map(()=>ball(.036,YEL)),stitch=[0,1].map(i=>{const s=new T.Mesh(new T.BoxGeometry(.03,.2,.02),CRM);s.userData.a=i?.8:-.8;doll.add(s);return s});
+const head=new T.Group();doll.add(head);ball(.27,SK,head,1,1.03,.94);
+[1,-1].forEach(s=>{const e=ball(.046,NAVY,head,1,1,.45);e.position.set(s*.095,.03,.243);ball(.012,CRM,head).position.set(s*.095+.012,.045,.266);ball(.045,mat('#f58f78'),head,1,.7,.3).position.set(s*.155,-.065,.196);ball(.055,SK,head,.5,1,.8).position.set(s*.268,0,0)});
+ball(.03,RED,head,1,.9,.8).position.set(0,-.025,.262);
+{const m=new T.Mesh(new T.TorusGeometry(.085,.011,8,20,Math.PI*.9),NAVY);m.position.set(0,-.06,.235);m.rotation.set(.25,0,Math.PI*1.05);head.add(m)}
+for(let i=0;i<75;i++){const y=1-i/75*1.55,r=Math.sqrt(Math.max(0,1-y*y)),a=i*2.39996,x=Math.cos(a)*r,z=Math.sin(a)*r;if(z>.12+Math.max(0,y-.62)*1.9)continue;const b=ball(.068+(i%3)*.01,HAIR,head);b.position.set(x*.262,y*.275+.01,z*.25);b.castShadow=i%2==0}
+[1,-1].forEach(s=>{for(let i=0;i<3;i++)ball(.085-i*.014,HAIR,head).position.set(s*(.29+i*.07),.16-i*.055,-.06);ball(.04,s>0?RED:YEL,head).position.set(s*.255,.175,-.05)});
+
+/* kinematics */
+const B={p:V(0,.2,0),q:Q(),cr:Q(),hr:Q(),cq:Q(),hq:Q(),mid:V(),c:V(),neck:V(),head:V()};
+const t1=V(),t2=V(),t3=V(),q1=Q(),q2=Q(),m4=new T.Matrix4();
+const qFrom=(up,fr)=>{const u=up.clone().normalize(),f=fr.clone().addScaledVector(u,-fr.dot(u)).normalize();return Q().setFromRotationMatrix(m4.makeBasis(V().crossVectors(u,f),u,f))};
+const bend=(a,m)=>{a=a||[0,0,0];return Q().setFromAxisAngle(Z,-a[1]*m*D).multiply(Q().setFromAxisAngle(X,a[0]*D)).multiply(Q().setFromAxisAngle(Y,a[2]*m*D))};
+function spine(b){b.cq.copy(b.q).multiply(b.cr);b.hq.copy(b.cq).multiply(b.hr);b.mid.copy(t1.set(0,.19,0).applyQuaternion(b.q)).add(b.p);b.c.copy(t1.set(0,.19,0).applyQuaternion(b.cq)).add(b.mid);b.neck.copy(t1.set(0,.28,0).applyQuaternion(b.cq)).add(b.c);b.head.copy(t1.set(0,.25,0).applyQuaternion(b.hq)).add(b.neck);
+  for(const l of limbs)l.root.set(l.s*(l.arm?.2:.115),l.arm?.17:-.05,0).applyQuaternion(l.arm?b.cq:b.q).add(l.arm?b.c:b.p)}
+const need=b=>Math.max(.18-(b.p.y-b.p.y),.18-(b.c.y-b.p.y),.265-(b.head.y-b.p.y)); // hip height that rests the torso on the floor
+function down(par,j,L,out){if(j.y>=R)return;let dy=cl(R-par.y,-L*.98,L*.98);t3.set(j.x-par.x,0,j.z-par.z);if(t3.lengthSq()<1e-4)t3.copy(out).setY(0);t3.normalize().multiplyScalar(Math.sqrt(L*L-dy*dy));j.set(par.x+t3.x,par.y+dy,par.z+t3.z)}
+const shove=(j,c,r)=>{t3.subVectors(j,c);const d=t3.length();if(d<r&&d>1e-4)j.addScaledVector(t3,(r-d)/d)};
+function aim(ps){for(const l of limbs){const d=ps[l.k],q=l.arm?B.cq:B.q;let par=l.root;t2.set(l.s,0,0).applyQuaternion(q);
+  [l.a,l.b].forEach((L,i)=>{const v=d[i];t1.set(v[0]*l.s,v[1],v[2]).normalize().applyQuaternion(q);if(!ps.lf&&Math.abs(t1.y)<.3){t1.y-=.32;t1.normalize()}
+    const j=l.t[i];j.copy(par).addScaledVector(t1,L);
+    if(l.arm){shove(j,B.p,.27);shove(j,B.c,.27);shove(j,B.head,.34)}else if(i)shove(j,B.p,.26);
+    t3.subVectors(j,par).setLength(L);j.copy(par).add(t3);down(par,j,L,t2);par=j})}}
+function posed(i,mir,yaw){const s=P[i],m=mir?-1:1,ty={B:[[0,0,-1],[0,1,0]],F:[[0,0,-1],[0,-1,0]],L:[[0,0,-1],[1,0,0]],R:[[0,0,-1],[-1,0,0]],S:[[0,1,0],[0,0,1]]}[s.r]||[s.r.u,s.r.f];
+  const w=Q().setFromAxisAngle(Y,yaw),v=a=>V(a[0]*m,a[1],a[2]);
+  return{i,mir,lf:s.lf,y:s.y,e:s.e,q:w.multiply(qFrom(v(ty[0]),v(ty[1]))),cr:bend(s.c,m),hr:bend(s.h,m),la:mir?s.ra:s.la,ra:mir?s.la:s.ra,ll:mir?s.rl:s.ll,rl:mir?s.ll:s.rl,flat:typeof s.r=='string'&&s.r!='S'}}
+/* turn each pose so the camera gets its most readable side */
+function yawFor(s,mir,j){const face=s.r=='L'||s.r=='R'?((s.r=='R')!=mir?1:-1):Math.random()<.5?1:-1;
+  if(s.sd)return face*((typeof s.r=='string'?78:66)*D+j*.5);
+  if(typeof s.r=='string'&&s.r!='S')return W>H*.95?face*Math.PI/2+j:j;return j<0?j-.2:j+.2}
+function height(ps){B.p.y=0;spine(B);const h=need(B);return ps.y?Math.max(ps.y,h):h}
+function snap(ps,x=0,z=0){B.q.copy(ps.q);B.cr.copy(ps.cr);B.hr.copy(ps.hr);const h=height(ps);B.p.set(x,h,z);spine(B);aim(ps);for(const l of limbs)for(const i of[0,1]){l.p[i].copy(l.t[i]);l.q[i].copy(l.t[i])}}
+
+/* drawing the doll */
+const pool=Array.from({length:27},()=>V()),tp=Array.from({length:25},()=>V());
+const TR=[.03,.17,.215,.205,.2,.19,.1],trad=u=>{const x=u*6,i=Math.min(5,x|0),f=x-i;return TR[i]+(TR[i+1]-TR[i])*f*f*(3-2*f)};
+const tc=new T.CatmullRomCurve3(Array.from({length:6},()=>V()));
+function draw(){
+  const up=t1.set(0,1,0).applyQuaternion(B.q).clone(),cu=V(0,1,0).applyQuaternion(B.cq),fr=V(0,0,1).applyQuaternion(B.q),cf=V(0,0,1).applyQuaternion(B.cq),p=tc.points;
+  p[0].copy(B.p).addScaledVector(up,-.2);p[1].copy(B.p).addScaledVector(up,-.06);p[2].copy(B.p).addScaledVector(up,.1);p[3].copy(B.c).addScaledVector(cu,-.02);p[4].copy(B.c).addScaledVector(cu,.16);p[5].copy(B.neck).addScaledVector(cu,.03);
+  for(let i=0;i<25;i++)tc.getPoint(i/24,tp[i]);torso(tp,trad,fr,.86);
+  btn.forEach((b,i)=>b.position.copy(i==0?B.c:i==1?B.mid:B.p).addScaledVector(i==2?fr:i==1?t2.addVectors(fr,cf).normalize():cf,.172).addScaledVector(i?up:cu,i?0:.08));
+  stitch.forEach(s=>{s.position.copy(B.c).addScaledVector(cf,-.165);s.quaternion.copy(B.cq).multiply(q1.setFromAxisAngle(Z,s.userData.a))});
+  head.position.copy(B.head);head.quaternion.copy(B.hq);
+  for(const l of limbs){const S=l.root,[E,H]=l.p,base=l.arm?B.cq:B.q;
+    const a=t1.copy(S).lerp(E,.55).clone(),b=t2.copy(E).lerp(H,.45).clone();
+    for(let i=0;i<27;i++){const u=i/26,o=pool[i];if(u<.3)o.copy(S).lerp(a,u/.3);else if(u>.7)o.copy(b).lerp(H,(u-.7)/.3);else{const w=(u-.3)/.4;o.copy(a).multiplyScalar((1-w)*(1-w)).addScaledVector(E,2*w*(1-w)).addScaledVector(b,w*w)}}
+    l.draw(pool,u=>R*(l.arm?.92:1.08)*(1+.1*Math.sin(u*9))*(l.arm?1:1-.4*ss(.84,.97,u)),V(0,0,1).applyQuaternion(base),1);
+    /* carry the hand or foot down the limb without twisting it */
+    const d0=V(0,-1,0).applyQuaternion(base),d1=V().subVectors(E,S).normalize(),d2=V().subVectors(H,E).normalize();
+    q1.setFromUnitVectors(d0,d1);q2.setFromUnitVectors(d1,d2).multiply(q1).multiply(base);
+    l.end.position.copy(H);
+    if(!l.arm){const toe=V(0,0,1).applyQuaternion(q2),low=(R+.0-H.y)/.25;if(toe.y<low){toe.y=Math.max(low,-1);toe.addScaledVector(d2,.9);toe.y=Math.max(toe.y,low);toe.normalize();const u=d2.clone().negate();if(Math.abs(u.dot(toe))>.97)u.copy(fr).negate();l.end.quaternion.copy(q2.copy(qFrom(toe,u)).multiply(q1.setFromAxisAngle(X,-Math.PI/2)).multiply(q1.setFromAxisAngle(Y,Math.PI)));}
+      else l.end.quaternion.copy(q2)}
+    else l.end.quaternion.copy(q2)}
+}
+function outline(){const g=chC.getContext('2d'),k=1024/CH,ox=B.p.x,oz=B.p.z,f=v=>[(v.x-ox)*k+512,(v.z-oz)*k+512];g.clearRect(0,0,1024,1024);g.lineCap=g.lineJoin='round';
+  const go=(e,col,op)=>{g.globalCompositeOperation=op;g.strokeStyle=g.fillStyle=col;for(const l of limbs){g.lineWidth=(R*2.3+e*2)*k;g.beginPath();const c=[l.root,l.p[0],l.p[1]];for(let i=0;i<2;i++)for(let u=0;u<1;u+=.1){t1.copy(c[i]).lerp(c[i+1],u);t2.copy(c[i]).lerp(c[i+1],u+.1);if(t2.y<.36){g.moveTo(...f(t1));g.lineTo(...f(t2))}}g.stroke()}g.lineWidth=(.42+e*2)*k;g.beginPath();g.moveTo(...f(B.p));g.lineTo(...f(B.mid));g.lineTo(...f(B.c));g.stroke();g.beginPath();g.arc(...f(B.head),(.33+e)*k,0,7);g.fill()};
+  go(.13,'#fffaf0','source-over');go(.085,'#000','destination-out');g.globalCompositeOperation='destination-out';for(let i=0;i<2600;i++){g.globalAlpha=.55;g.fillRect(Math.random()*1024,Math.random()*1024,3,3)}g.globalAlpha=1;
+  chT.needsUpdate=true;chalk.position.x=ox;chalk.position.z=oz}
+
+/* confetti that streams past while the doll is in the air */
+const NC=70,cf=new T.InstancedMesh(new T.PlaneGeometry(.09,.14),new T.MeshBasicMaterial({side:T.DoubleSide}),NC),cs=[],dm=new T.Object3D();cf.frustumCulled=false;
+for(let i=0;i<NC;i++){cs.push({x:rnd(-3.5,3.5),y:rnd(0,7),z:rnd(-4,1.6),v:rnd(2,4.5),a:rnd(0,6),b:rnd(2,7)});cf.setColorAt(i,new T.Color(['#ffce3a','#ff5a43','#f7a8c4','#fff4df'][i%4]).convertSRGBToLinear())}sc.add(cf);let cfS=0;
+
+/* camera: target, azimuth, elevation, distance */
+const C={t:V(0,.5,0),a:0,e:.35,d:6,off:0},G={t:V(0,.5,0),a:0,e:.35,d:6,off:0};let W=1,H=1,zoom=1;
+const inset=()=>({top:$('snd').getBoundingClientRect().bottom+10,bot:H-$('foot').getBoundingClientRect().top+10,wide:H<=560&&W>=640});
+function fit(){const n=inset(),hs=Math.max(.3,(H-n.top-(n.wide?10:n.bot))/H)*.95,ws=n.wide?Math.max(.4,(W-310)/W)*.94:.88,tv=Math.tan(cam.fov*D/2),th=tv*W/H,pts=[];
+  for(const l of limbs){for(const v of[...l.t])pts.push([v,.2])}pts.push([B.head,.36],[B.p,.26],[B.c,.26]);
+  const fw=V(-Math.sin(G.a)*Math.cos(G.e),-Math.sin(G.e),-Math.cos(G.a)*Math.cos(G.e)),r=V(Math.cos(G.a),0,-Math.sin(G.a)),u=V().crossVectors(r,fw);
+  const c=V();pts.forEach(p=>c.add(p[0]));c.divideScalar(pts.length);let d=3;
+  for(let k=0;k<8;k++){let x0=9,x1=-9,y0=9,y1=-9;for(const[v,m]of pts){t1.subVectors(v,c);const z=d+t1.dot(fw),x=t1.dot(r),y=t1.dot(u);x0=Math.min(x0,(x-m)/z);x1=Math.max(x1,(x+m)/z);y0=Math.min(y0,(y-m)/z);y1=Math.max(y1,(y+m)/z)}
+    c.addScaledVector(r,(x0+x1)/2*d).addScaledVector(u,(y0+y1)/2*d);d*=Math.max((x1-x0)/2/(th*ws),(y1-y0)/2/(tv*hs));d=cl(d,2,16)}
+  G.t.copy(c);G.d=d;G.off=n.wide?0:(n.bot-n.top)/2;G.ox=n.wide?150:0}
+function size(){const r=document.body.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);ren.setSize(W,H,false);cam.aspect=W/H;if(mode=='posed'||mode=='idle')fit()}
+
+/* game */
+let mode='idle',tm=0,land=null,view=0,spin=V(),wob=rnd(0,9),vy=0,bump=0,whoosh=0,cur=null,settle=0;
+const best=()=>({a:0,e:(cur.e||60)*D});
+function setView(i){view=i;const b=best();G.a=i==2&&!P[cur.i].sd?(cur.flat?(W>H?0:Math.PI/2):Math.PI/2*.9):b.a;G.e=i==1?84*D:i==2?14*D:b.e;zoom=1;[0,1,2].forEach(k=>$('v'+k).setAttribute('aria-pressed',k==i));fit()}
+[0,1,2].forEach(i=>$('v'+i).onclick=()=>setView(i));
+const label=(t,off)=>{$('go').textContent=t;$('go').setAttribute('aria-disabled',!!off)};
+function next(){let bag=load('stp-bag');if(!Array.isArray(bag)||!bag.length||bag.some(i=>!P[i])){bag=P.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}if(cur&&bag[bag.length-1]==cur.i)bag.unshift(bag.pop())}const i=bag.pop();save('stp-bag',bag);return i}
+function toss(){mode='air';tm=0;whoosh=0;vy=7.2;$('card').hidden=true;label('Drop it!');spin.set(rnd(-1,1),rnd(-.5,.5),rnd(-1,1)).normalize();blip(180,760,.4,.12,'triangle')}
+function drop(force,mirror){
+  const i=force??next(),mir=mirror??Math.random()<.5,s=P[i],flat=typeof s.r=='string'&&s.r!='S',j=rnd(-22,22)*D;
+  const yaw=yawFor(s,mir,j),ps=posed(i,mir,yaw);
+  const ax=V(0,1,0).applyQuaternion(ps.q);if(!flat&&Math.abs(ax.y)>.6)ax.set(1,0,0).applyQuaternion(ps.q);ax.setY(0).normalize().multiplyScalar(Math.random()<.5?1:-1);
+  const o={ps,ax,dir:V().crossVectors(ax,Y),th:calm?0:rnd(1.9,2.7)*Math.PI*2,T:calm?1:3.1,x:rnd(-.25,.25),z:rnd(-.25,.25)};
+  q1.setFromAxisAngle(ax,-o.th).multiply(ps.q);o.E=B.q.clone().multiply(q1.invert());if(o.E.w<0)o.E.set(-o.E.x,-o.E.y,-o.E.z,-o.E.w);
+  o.off=V(B.p.x-(o.x-o.dir.x*o.th*.2),0,B.p.z-(o.z-o.dir.z*o.th*.2));o.cr=B.cr.clone();o.hr=B.hr.clone();
+  land=o;cur=ps;mode='land';tm=0;vy=calm?-1:2;bump=0;label('Landing…',1);blip(900,160,.7,.08)}
+function done(){mode='posed';const s=P[cur.i],w=cur.mir?{L:'right',R:'left'}:{L:'left',R:'right'};$('name').textContent=s.n;
+  $('hint').innerHTML=s.t.replace(/<([LR])>/g,(_,k)=>`<b class="${w[k][0]}">${w[k]}</b>`);$('card').hidden=false;label('Toss again');outline();setView(0);blip(520,1040,.18,.12,'triangle')}
+function act(){if(mode=='idle'||mode=='posed')toss();else if(mode=='air'&&tm>.35)drop()}
+$('go').onclick=act;
+addEventListener('keydown',e=>{if(e.code=='Space'&&!e.repeat&&!$('rules').open&&!/BUTTON/.test(document.activeElement.tagName)){e.preventDefault();act()}});
+
+/* drag to look around, pinch or scroll to zoom, tap to toss or drop */
+const ptr=new Map();let moved=0,pinch=0;const cv=$('stage');
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size==1)moved=0;pinch=0};
+cv.onpointermove=e=>{const o=ptr.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);if(mode!='posed')return;
+  if(ptr.size==2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=cl(zoom*pinch/d,.45,2);pinch=d;return}
+  if(moved>6){G.a-=dx*.008;G.e=cl(G.e+dy*.006,.08,1.5);[0,1,2].forEach(k=>$('v'+k).setAttribute('aria-pressed',false))}};
+cv.onpointerup=cv.onpointercancel=e=>{ptr.delete(e.pointerId);pinch=0;if(e.type=='pointerup'&&moved<8&&mode!='posed')act()};
+cv.addEventListener('wheel',e=>{if(mode=='posed'){e.preventDefault();zoom=cl(zoom*Math.exp(e.deltaY*.001),.45,2)}},{passive:false});
+
+/* one physics step: the torso follows the toss, the limbs are loose chains that swing, hit the floor and settle */
+const S=1/120;
+function step(){
+  tm+=S;let k=0,g=9.8;
+  if(mode=='air'){
+    wob+=S;const sp=(calm?1.6:8.2)*ss(0,.35,tm)*(1+.25*Math.sin(wob*1.7));
+    t1.copy(spin).addScaledVector(t2.set(Math.sin(wob*.9),Math.cos(wob*1.3)*.6,Math.sin(wob*.6+2)),.7).normalize();
+    B.q.premultiply(q1.setFromAxisAngle(t1,sp*S)).normalize();
+    const ty=2.9+.45*Math.sin(wob*2.3);vy+=((ty-B.p.y)*16-vy*3.2)*S;B.p.y=Math.max(B.p.y+vy*S,.5);
+    B.p.x+=(Math.sin(wob*1.1)*.45-B.p.x)*S*2;B.p.z+=(Math.cos(wob*.8)*.3-B.p.z)*S*2;
+    B.cr.slerp(q1.copy(bend([28*Math.sin(wob*4.1),18*Math.sin(wob*3.3),26*Math.sin(wob*2.7)],1)),S*7);B.hr.slerp(q2.copy(bend([32*Math.sin(wob*5.2),24*Math.sin(wob*4.4),0],1)),S*7);
+    spine(B);g=5;whoosh-=S;if(whoosh<0&&!calm){whoosh=.62;blip(240,420,.28,.03,'triangle')}
+  }else if(mode=='land'||mode=='posed'){
+    const o=land;if(!o)return;const s=cl(tm/o.T),th=o.th*Math.pow(1-s,2.1),w=ss(0,.85,tm),tr=o.T*.84;
+    let ph=-th;if(tm>tr&&!calm)ph+=(o.ps.y?.05:.2)*Math.sin(7.5*(tm-tr))*Math.exp(-3.4*(tm-tr));
+    const ang=2*Math.acos(cl(o.E.w,-1,1)),sn=Math.sqrt(1-o.E.w*o.E.w);t1.set(o.E.x,o.E.y,o.E.z);if(sn>1e-4)t1.divideScalar(sn);else t1.set(0,1,0);
+    B.q.setFromAxisAngle(o.ax,ph).multiply(o.ps.q).premultiply(q1.setFromAxisAngle(t1,ang*(1-w))).normalize();
+    const cw=ss(.3,o.T*.9,tm);B.cr.copy(o.cr).slerp(o.ps.cr,cw);B.hr.copy(o.hr).slerp(o.ps.hr,cw);
+    B.p.x=o.x-o.dir.x*th*.2+o.off.x*(1-w);B.p.z=o.z-o.dir.z*th*.2+o.off.z*(1-w);
+    spine(B);const h=need(B);vy-=12*S;let y=B.p.y+vy*S;
+    if(y<h){if(vy<-1.2){blip(150,48,.2,Math.min(.5,-vy*.07));bump=1}y=h;vy=vy<-1.2?-vy*.42:0}
+    settle=ss(o.T*.72,o.T,tm);if(settle>0)y+=((o.ps.y?Math.max(o.ps.y,h):h)-y)*settle*(settle==1?1:.14);B.p.y=y;spine(B);aim(o.ps);
+    k=.004*ss(.2,.9,tm)+.05*ss(o.T*.45,o.T*.85,tm)+.16*ss(o.T*.85,o.T+.5,tm);g=9.8*(1-settle);
+    if(mode=='land'&&tm>o.T+(calm?.1:.75))done();
+  }else return;
+  for(const l of limbs){const[a,b]=l.p,[pa,pb]=l.q;
+    for(const[p,pp]of[[a,pa],[b,pb]]){t1.subVectors(p,pp).multiplyScalar(k>.1?.8:.985);if(t1.length()>.2)t1.setLength(.2);pp.copy(p);p.add(t1);p.y-=g*S*S}
+    if(k){a.lerp(l.t[0],k);b.lerp(l.t[1],k)}
+    for(let n=0;n<3;n++){
+      t1.subVectors(a,l.root);a.copy(l.root).addScaledVector(t1,l.a/(t1.length()||1));
+      t1.subVectors(b,a);const d=t1.length()||1,e=(d-l.b)/d;a.addScaledVector(t1,e*.35);b.addScaledVector(t1,-e*.65);
+      if(k<.15)for(const p of l.p){shove(p,B.c,.27);if(l.arm||p==b)shove(p,B.p,.26);shove(p,B.head,.34)}
+      for(const[p,pp]of[[a,pa],[b,pb]])if(p.y<R){p.y=R;pp.x+=(p.x-pp.x)*.12;pp.z+=(p.z-pp.z)*.12}}
+  }
+}
+let last=0,acc=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;acc+=dt;while(acc>=S){step();acc-=S}draw();
+  const air=mode=='air',n=Math.max(1,.74/(W/H));
+  if(air||mode=='land'&&tm<(land.T-.15)){const f=air?1:0;G.t.set(B.p.x*.5,Math.max(.6,B.p.y-(air?.1:.2)),B.p.z*.5);G.a=0;G.e=air?.16:.5;G.d=(air?6.1:6.4)*n;G.off=10;G.ox=0}
+  else if(mode=='land'&&!G.z){G.a=0;G.e=best().e;fit()}
+  const sp=mode=='posed'||mode=='idle'?4.2:mode=='land'?(tm<1?8:3.4):6.5,e=ptr.size&&mode=='posed'?1-Math.exp(-dt*18):1-Math.exp(-dt*sp);
+  C.t.lerp(G.t,e);C.a+=(G.a-C.a)*e;C.e+=(G.e-C.e)*e;C.d+=(G.d*(mode=='posed'?zoom:1)-C.d)*e;C.off+=(G.off-C.off)*e;C.ox=(C.ox||0)+((G.ox||0)-(C.ox||0))*e;
+  const ce=Math.cos(C.e);cam.position.set(C.t.x+Math.sin(C.a)*ce*C.d,Math.max(.15,C.t.y+Math.sin(C.e)*C.d),C.t.z+Math.cos(C.a)*ce*C.d);cam.lookAt(C.t);cam.setViewOffset(W,H,C.ox,C.off,W,H);
+  sun.target.position.set(B.p.x,0,B.p.z);sun.position.set(B.p.x-2.2,7.5,B.p.z+2.6);
+  const co=mode=='posed'?.95:0;chM.opacity+=(co-chM.opacity)*(1-Math.exp(-dt*(co?3:14)));
+  cfS+=((air&&!calm?1:0)-cfS)*(1-Math.exp(-dt*4));cf.visible=cfS>.02;if(cf.visible){cs.forEach((c,i)=>{c.y+=c.v*dt*1.6;c.a+=c.b*dt;if(c.y>7){c.y=-.2;c.x=rnd(-3.5,3.5)}dm.position.set(c.x,c.y,c.z);dm.rotation.set(c.a,c.a*.7,0);dm.scale.setScalar(cfS*ss(0,.6,c.y));dm.updateMatrix();cf.setMatrixAt(i,dm.matrix)});cf.instanceMatrix.needsUpdate=true}
+  ren.render(sc,cam);requestAnimationFrame(frame)
+}
+/* opening: the doll sits slumped on the rug */
+const sit=posed(P.findIndex(p=>p.n=='Who pushed me?'),false,-.35);cur=sit;snap(sit);G.e=.42;size();Object.assign(C,{a:G.a,e:G.e,d:G.d,off:G.off,ox:G.ox});C.t.copy(G.t);
+const ro=new ResizeObserver(size);ro.observe(document.body);
+window.pose={show(i,m=false,yaw=null){const s=P[i];mode='posed';cur=posed(i,m,yaw??yawFor(s,m,0));land=null;snap(cur);done();Object.assign(C,{a:G.a,e:G.e,d:G.d,off:G.off,ox:G.ox});C.t.copy(G.t);chM.opacity=.95},drop,state:()=>({mode,tm,i:cur&&cur.i,err:Math.max(...limbs.flatMap(l=>l.p.map((p,i)=>p.distanceTo(l.t[i])))),low:Math.min(...limbs.flatMap(l=>l.p.map(p=>p.y)))})};
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
